@@ -92,7 +92,7 @@ if [ "$DO_INSTALL" = 1 ]; then
                 die "refusing to install with a radiance process running; stop it first or pass --force"
             fi
         else
-            printf '--force given, installing anyway.\n'
+            printf '%s\n' '--force given, installing anyway.'
         fi
     fi
 fi
