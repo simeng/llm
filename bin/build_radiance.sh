@@ -8,6 +8,7 @@
 #   build_radiance.sh --clean         wipe the build tree first (full rebuild)
 #   build_radiance.sh --no-install    build only, leave ~/.radiance alone
 #   build_radiance.sh --no-hip        host CPU backend, no device kernels
+#   build_radiance.sh --gpu-arch      specify gpu architecture ex. gfx1201
 #   build_radiance.sh --debug         CMAKE_BUILD_TYPE=Debug
 #   build_radiance.sh --force         install even with a radiance process running
 #
@@ -53,6 +54,7 @@ while [ $# -gt 0 ]; do
         --no-hip)      CMAKE_ARGS+=(-DRAD_WITH_HIP=OFF) ;;
         --debug)       CMAKE_ARGS+=(-DCMAKE_BUILD_TYPE=Debug) ;;
         --force)       FORCE=1 ;;
+        --gpu-arch)    shift; CMAKE_ARGS+=(-DRAD_GPU_TARGETS=${1?--gpu-arch needs an argument ex. gfx1201}) ;;
         # Prints this file's own header comment, so help cannot drift from the code below it.
         -h|--help)     awk 'NR>2 {if (!/^#/) exit; sub(/^# ?/, ""); print}' "$0"; exit 0 ;;
         *)             die "unknown option $1 (try --help)" ;;
