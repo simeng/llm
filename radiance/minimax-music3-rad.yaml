@@ -1,0 +1,10 @@
+# radiance: MiniMax-Music3 bf16, songs from lyrics + description (44.1 kHz stereo), one card.
+# Fetched on first start into ~/.cache/radiance/hf from the repo id below.
+# Served on whatever port llama-swap assigns (rad-port rewrites server.port).
+# OpenAI speech API: /v1/audio/speech, input = lyrics, instructions = song description.
+server:
+  port: 0
+models:
+  minimax-music3-bf16:
+    model: StillDeadcode/minimax-music3-bf16
+    tp: 1

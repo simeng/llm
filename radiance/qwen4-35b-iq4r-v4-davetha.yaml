@@ -1,0 +1,29 @@
+# radiance: davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4 — Qwen4-35B-A3B IQ4R-V4 with the MTP drafter
+# (num-speculative-tokens: 2), sized for ONE 32 GB card (Radeon AI PRO R9700). This is davetha's
+# own calibrated build (the .rad ships its own MTP head), NOT StillDeadcode's DFlash2 variant
+# (that one is qwen4-35b-a3b-iq4r-v4-df2, depth 3). Config follows davetha's shipped
+# qwen4-35b-iq4r-tp1.radiance.yaml: 200K ctx, i8 KV, MTP depth 2, max-num-seqs 4.
+# Memory: the 19 GiB E4M3 n-gram table + token embedding are pinned in host RAM (placement auto),
+# so the host needs ~21 GiB free and memlock unlimited. The llama-swap unit sets
+# LimitMEMLOCK=infinity (20-memlock.conf) — the service must be (re)started for that to apply.
+# Needs the Qwen4 support in radiance >= 2.6.0 (installed: 2.6.0 native).
+server:
+  port: 0
+memory:
+  gpu-headroom-mib: 768
+  # Desktop uses ~2-3 GiB; keep the PLE/n-gram-to-RAM placement from going marginal on this
+  # 31 GiB box (the df2 config found the 4096 default marginal for the same table).
+  host-headroom-mib: 2048
+models:
+  # Key must equal the llama-swap model id, or clients' "model" field 404s at the engine.
+  qwen4-35b-a3b-iq4r-v4:
+    # davetha's calibrated container (fetched by hfget; 42.7 GiB on disk).
+    model: /home/simeng/.cache/radiance/hf/davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4/qwen4-35b-a3b-iq4r-v4.rad
+    tp: 1
+    kv-cache-dtype: i8
+    # davetha's validated single-R9700 values:
+    max-num-seqs: 4
+    max-model-len: 200000
+    num-speculative-tokens: 2 # MTP drafter; davetha's "faster-at-2" table (depth 2 = 215 tok/s mean)
+    prefix-cache-mib: 2048
+    checkpoint-slots: 0

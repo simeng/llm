@@ -1,0 +1,32 @@
+# radiance: Muse Glimmer 1.5 30B U5 + DFlash2 drafter
+# (Tangenius/Muse-Glimmer-1.5-30B-U5-DFlash2-Radiance, muse15-u5.rad, 25.7 GiB).
+# Fits entirely on the one 32 GB card (Radeon AI PRO R9700); ~1.2M tokens of KV headroom at i8.
+# Based on the repo's shipped muse15.yaml (tested on gfx1201 with a build based on Radiance
+# 2.10.1; installed here: 2.11.0 native). Chat template: the repo's muse15.jinja — Meta's own
+# template uses Jinja syntax radiance does not parse. Vision tower is in the container but only
+# text was tested upstream, so mm-max-patches: 0 keeps it unloaded (text only).
+# Host RAM: model is fully on GPU; host pool stays at the defaults (no expert offload needed).
+server:
+  port: 0
+memory:
+  gpu-headroom-mib: 768
+  # Desktop uses ~2-3 GiB; 2 GiB reserve + zram is the cushion (as on the other radiance configs).
+  host-headroom-mib: 2048
+models:
+  # Key must equal the llama-swap useModelName / model id, or clients' "model" field 404s.
+  muse-glimmer-1.5-30b-u5-df2:
+    model: /home/simeng/.cache/radiance/hf/Tangenius/Muse-Glimmer-1.5-30B-U5-DFlash2-Radiance/muse15-u5.rad
+    override-chat-template: /home/simeng/.cache/radiance/hf/Tangenius/Muse-Glimmer-1.5-30B-U5-DFlash2-Radiance/muse15.jinja
+    tp: 1
+    mm-max-patches: 0 # Text only: the vision tower is not loaded.
+    kv-cache-dtype: i8
+    max-model-len: 262144
+    max-num-seqs: 16
+    max-num-batched-tokens: 4096
+    num-speculative-tokens: 7 # Faster than the default 15 at 20K-60K tokens into a conversation.
+    draft-window: adaptive
+    reasoning-effort: high
+    reasoning-effort-map:
+      none: low
+      minimal: low
+      max: xhigh

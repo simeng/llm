@@ -1,0 +1,14 @@
+# radiance: Qwen3.8-27B IQ8R (rotated int8), DFlash2 drafter, vision.
+# Fetched on first start into ~/.cache/radiance/hf from the repo id below.
+# Served on whatever port llama-swap assigns (rad-port rewrites server.port).
+server:
+  port: 0
+models:
+  qwen-3.8-27b-iq8r-dflash:
+    model: StillDeadcode/qwen3.8-27b-iq8r-dflash
+    cards: [0]
+    max-num-seqs: 1
+    max-model-len: 131072
+    embedding-placement: ram
+    host-pool-mib: 6144
+    kv-cache-dtype: i8

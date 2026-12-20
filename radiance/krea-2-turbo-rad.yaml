@@ -1,0 +1,20 @@
+# radiance: Krea 2 Turbo IQ8R with the reference encoder enabled (img2img / instruction
+# editing), one card. Converted from krea/Krea-2-Turbo (ModelScope mirror) with:
+#   rad-convert <dir> --set pipeline.krea_reference_encoder=1 \
+#     --recipe data/recipes/krea-2-iq8r.recipe -o krea-2-turbo-iq8r-edits.rad
+# Serves POST /v1/images/generations AND /v1/images/edits (up to two reference pictures;
+# --mm-max-patches auto picks the vision tower up once the container carries one).
+server:
+  port: 0
+models:
+  krea-2-turbo-iq8r:
+    model: /home/simeng/.cache/radiance/hf/krea/Krea-2-Turbo/krea-2-turbo-iq8r-edits.rad
+    cards: [0]
+    # auto would size the vision encoder for 16384 patches (4 MP refs) and the activation
+    # arena alone reaches ~16.4 GiB, which does not fit beside the weights; 4096 patches is
+    # a 1 MP reference, the docs' conditioning-store estimate (~0.94 GiB at 1 ref).
+    mm-max-patches: 4096
+    # with the reference encoder the activation arena scales with the batched-token cap and
+    # auto (67584) doubles it to ~16.4 GiB; 16384 keeps the arena at ~6.5 GiB, same as the
+    # text-only container, so weights + arena + vision tower (~25 GiB) fit the 31.9 GiB card.
+    max-num-batched-tokens: 16384

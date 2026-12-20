@@ -1,0 +1,13 @@
+# radiance: Inkling 2 Mini IQ4R-V4 (IQR-V4 trellis experts, rotated int8 attention and head),
+# DFlash2 drafter, vision tower bf16. Fetched on first start into ~/.cache/radiance/hf.
+# Served on whatever port llama-swap assigns (rad-port rewrites server.port).
+server:
+  port: 0
+models:
+  inkling-2-mini-iq4r-v4:
+    model: StillDeadcode/inkling-2-mini-iq4r-v4
+    cards: [0]
+    max-num-seqs: 8
+    max-model-len: 200000
+    kv-cache-dtype: i8
+    draft-window: adaptive

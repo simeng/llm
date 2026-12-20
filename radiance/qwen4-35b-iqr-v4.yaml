@@ -1,0 +1,27 @@
+# radiance: Qwen4-35B-A3B IQR-V4 + DFlash2 drafter (StillDeadcode/qwen4-35b-a3b-iqr-v4,
+# qwen4-35b-a3b-iq4r-v4-df2.rad, 40.52 GiB). Needs radiance >= 2.6.0 (installed: 2.6.0 native).
+# Config follows the repo README serve example: 1M context, i8 KV, n-gram table streamed from disk.
+# Spec depth stays 3: DFlash2's convolution masks block position with block_size - 1, so the query
+# block (drafts + 1) must be a power of two -- depth 2 gives a 3-token block (invalid; the drafter
+# was trained at block 8). Valid: 1, 3, 7. docs/QWEN4-35B.md's faster-at-2 table is for the MTP
+# drafter build, not DFlash2.
+# Host RAM: 16 GiB pinned expert pool + ~1 GiB embedding + ~2 GiB checkpoint slots (n-gram table
+# stays on disk, ngram-placement: disk) -> ~20 GiB, fits the ~24 GiB this box has free. GPU: card must be free.
+server:
+  port: 0
+memory:
+  gpu-headroom-mib: 768
+  # Desktop uses ~2-3 GiB; 2 GiB reserve + zram is the cushion (default 4096 made the
+  # PLE-table-to-RAM placement marginal on this 31 GiB box).
+  host-headroom-mib: 2048
+models:
+  qwen4-35b-a3b-iq4r-v4-df2:
+    model: /home/simeng/.cache/radiance/hf/StillDeadcode/qwen4-35b-a3b-iq4r-v4-df2/qwen4-35b-a3b-iq4r-v4-df2.rad
+    tp: 1
+    max-model-len: 131072
+    host-pool-mib: 18432
+    kv-cache-dtype: i8
+    max-num-seqs: 4
+    ngram-placement: disk
+    checkpoint-slots: 32
+    num-speculative-tokens: 3 # DFlash2: query block (drafts+1) must be a power of 2 -> 1/3/7 only
