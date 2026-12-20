@@ -25,19 +25,6 @@ It builds the prompt as `Style: <name>: <prose>. Subject: <subject>` and saves a
    python3 scripts/krea.py --style "<style name>" --subject "<subject>" [--size 1024x1024] [--seed N] [--out PATH]
    ```
    It prints `PROMPT=...` (the full prompt used) and `IMAGE_PATH=<png>`, or `ERROR=...`.
-   To restyle an existing picture (img2img), add `--image <path>` (repeatable, at most two);
-   the request then goes to `/v1/images/edits`. There the reference picture carries the subject,
-   so `--subject` is optional and acts as the *edit instruction* (default: keep the subject and
-   pose, restyle it). Do not pass a long scene description with a reference: it reads as a
-   caption of the target and anchors the output to a reproduction of the picture instead of the
-   style. Match `--size` to the reference's aspect ratio (4:3 photo → `--size 1024x768`),
-   otherwise the model letterboxes the picture inside the frame with grey bands. Do not damp
-   reference influence (`ref_boost` < 1): on the turbo container it ghosted duplicate heads.
-   Strong restyles work better without a reference at all — the reference path preserves
-   likeness but only applies a light style layer, and it anchors the camera: even an explicit
-   "change the projection to isometric" instruction is ignored when a picture is attached
-   (tested five ways). Viewpoint/projection changes need text-only generations. If the server answers 501 ("makes images
-   from text only"), the served container was converted without the reference encoder — see Notes.
 4. **ALWAYS show the result inline.** After a successful generation, display the image in the
    terminal with codemode — this is mandatory, every time, not optional:
    ```js
@@ -68,11 +55,6 @@ It builds the prompt as `Style: <name>: <prose>. Subject: <subject>` and saves a
   so trust the catalog text rather than paraphrasing it.
 - Override endpoint/model with `--base-url` / `--model` or `KREA_BASE_URL` / `KREA_MODEL` env vars.
 - Style catalog source: Clio-Apps style preview (lumenastrum.github.io/clio-style-preview).
-- Base-image (`--image`, `/v1/images/edits`) needs a container converted with
-  `--set pipeline.krea_reference_encoder=1` (radiance docs, ARCHITECTURES.md "Krea 2 Instruction
-  Editing & Outfill"): that declares the Qwen3VL vision tower and enables up to two reference
-  pictures. A text-only conversion answers 501 on edits. At serve time `--mm-max-patches auto`
-  picks the tower up once the container carries one; `--image-gen-max-refs` bounds the count.
 - Every style also has a local example image in `assets/examples/` (414 JPEG thumbs, ~22 MB),
   indexed by style name in `assets/examples_index.json`; `krea.py --examples` reads that index.
   All examples were rendered from the same fixed test subject, so visible differences are purely
