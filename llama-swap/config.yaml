@@ -1,0 +1,85 @@
+healthCheckTimeout: 600
+macros:
+  "default_ctx": 131072
+  "default_args": "--cache-type-k q8_0 --cache-type-v q8_0 --load-mode none --gpu-layers all --flash-attn on --parallel 1 --spec-type draft-mtp-adaptive,ngram-mod --spec-ngram-mod-n-match 45 --spec-draft-n-max 9 --spec-draft-n-start 9 --no-mmproj-offload"
+  # "llama_bin": "/home/simeng/.llama-stew675-919794500/bin/llama-server"
+  "llama_bin": "/home/simeng/.llama-stew675-8e821c729/bin/llama-server"
+  "audio_bin": /home/simeng/.local/bin/audiocpp_server
+  "strata_py": /home/simeng/.local/share/strata/terminal/current/python/bin/python3.12
+  "strata_serve": /home/simeng/.local/share/strata/terminal/current/serve/server.py
+  "strata_model_cfg": /home/simeng/.local/share/strata/install/strata-inkling-2-mini-sq-20.json
+  "strata_qwen4_cfg": /home/simeng/.local/state/strata/launch/ud-q4_k_xl-256k.json
+  # radiance runs in the docker.io/stilldeadcode/radiance:latest podman image; rad-port renders the
+  # model YAML with the assigned port and mounts the host weights (~/.cache/radiance/hf) and HF_TOKEN.
+  "rad_port": /home/simeng/.local/bin/rad-port
+# Model keys are the prefixed, human-readable ids shown in pi /models. Each model keeps its
+# original name as an alias (old clients keep working) and sends the engine-expected upstream
+# name to the backend via useModelName, because the engines (radiance's model router, strata's
+# model_name) reject names they don't know.
+models:
+  radiance_qwen-3.8-27b-iq8r-dflash:
+    # radiance (podman): Qwen3.8-27B IQ8R + DFlash2 (StillDeadcode/qwen3.8-27b-iq8r-dflash, 29 GiB), card 0
+    useModelName: qwen-3.8-27b-iq8r-dflash
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/qwen-27b-rad.yaml
+    aliases:
+      - qwen-3.8-27b-iq8r-dflash
+  radiance_qwen4-35b-a3b-iq4r-v4-df2:
+    # radiance (native): Qwen4-35B-A3B IQR-V4 + DFlash2 (StillDeadcode/qwen4-35b-a3b-iqr-v4, iq4r-v4-df2.rad, 40.52 GiB), card 0
+    # README serve config: 1M ctx, i8 KV, n-gram table on disk, MTP depth 3. Needs radiance >= 2.6.0. GPU must be free.
+    useModelName: qwen4-35b-a3b-iq4r-v4-df2
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/qwen4-35b-iqr-v4.yaml
+    aliases:
+      - qwen4-35b-a3b-iq4r-v4-df2
+  radiance_qwen4-35b-a3b-iq4r-v4:
+    # radiance (native): davetha Qwen4-35B-A3B IQ4R-V4 + MTP drafter (davetha/Qwen4-35B-A3B-Radiance-IQ4R-V4, depth 2), card 0
+    # davetha's validated single-R9700 config: 200K ctx, i8 KV, n-gram table pinned in host RAM (~21 GiB). GPU must be free.
+    useModelName: qwen4-35b-a3b-iq4r-v4
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/qwen4-35b-iq4r-v4-davetha.yaml
+    aliases:
+      - qwen4-35b-a3b-iq4r-v4
+  radiance_muse-glimmer-1.5-30b-u5-df2:
+    # radiance (native): Muse Glimmer 1.5 30B U5 + DFlash2 (Tangenius/Muse-Glimmer-1.5-30B-U5-DFlash2-Radiance,
+    # muse15-u5.rad, 25.7 GiB), card 0. Fits entirely on the 32 GB card; repo muse15.yaml example:
+    # 256K ctx, i8 KV, 7 drafts + adaptive draft window, text-only (vision tower unloaded).
+    useModelName: muse-glimmer-1.5-30b-u5-df2
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/muse-glimmer-1.5-30b-rad.yaml
+    aliases:
+      - muse-glimmer-1.5-30b-u5-df2
+  radiance_inkling-2-mini-iq4r-v4:
+    # radiance (podman): Inkling 2 Mini IQ4R-V4 + DFlash2 (StillDeadcode/inkling-2-mini-iq4r-v4, 14.43 GiB), card 0
+    useModelName: inkling-2-mini-iq4r-v4
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/inkling-2-mini-rad.yaml
+    aliases:
+      - inkling-2-mini-iq4r-v4
+  llamacpp_qwen-3.8-q4:
+    env:
+      - "CUDA_VISIBLE_DEVICES=0"
+    useModelName: qwen-3.8-q4
+    cmd: ${llama_bin} -hf unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL --port ${PORT} ${default_args} --temperature 1.0 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --ctx-size 131072
+    aliases:
+      - qwen-3.8-q4
+  strata_inkling-2-mini-sq-20:
+    # strata: Inkling 2 Mini SQ-20 + DFlash2 (strata profile install/strata-inkling-2-mini-sq-20), HIP backend
+    useModelName: inkling-2-mini-sq-20
+    cmd: ${strata_py} ${strata_serve} --engine strata --config ${strata_model_cfg} --port ${PORT}
+    aliases:
+      - strata
+  strata_qwen4-35b-a3b-ud-q4_k_xl-256k:
+    # strata: Qwen4-35B-A3B UD Q4_K_XL, 256k ctx, i8 KV, vision (strata profile launch-ud-q4_k_xl-256k), HIP backend
+    # the --port below overrides the 8081 in the run config; GPU must be free.
+    useModelName: qwen4-35b-a3b-ud-q4_k_xl
+    cmd: ${strata_py} ${strata_serve} --engine strata --config ${strata_qwen4_cfg} --port ${PORT}
+    aliases:
+      - qwen4-35b-a3b-ud-q4_k_xl-256k
+  radiance_krea-2-turbo-iq8r:
+    # radiance (podman): Krea 2 Turbo IQ8R text-to-image (StillDeadcode/krea-2-turbo-radiance-iq8r, 16.4 GiB), card 0; /v1/images/generations
+    useModelName: krea-2-turbo-iq8r
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/krea-2-turbo-rad.yaml
+    aliases:
+      - krea-2-turbo-iq8r
+  radiance_minimax-music3-bf16:
+    # radiance (podman): MiniMax-Music3 bf16 music (StillDeadcode/minimax-music3-bf16, 20.5 GiB), card 0; /v1/audio/speech
+    useModelName: minimax-music3-bf16
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/minimax-music3-rad.yaml
+    aliases:
+      - minimax-music3-bf16
