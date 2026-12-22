@@ -45,6 +45,15 @@ models:
     cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/muse-glimmer-1.5-30b-rad.yaml
     aliases:
       - muse-glimmer-1.5-30b-u5-df2
+  radiance_muse-glimmer-1.5-30b-iq4r:
+    # radiance (native): Muse Glimmer 1.5 30B IQ4R + DFlash2 + BF16 vision tower
+    # (Danielkgr/Muse-Glimmer-1.5-30B-IQ4R-Radiance, Muse-Glimmer-1.5-30B-IQ4R.rad, 22.44 GiB),
+    # card 0. Fits one 32 GiB card at full 256K ctx (README peak 31.49 GiB); repo README one-card
+    # config: 256K ctx, i8 KV, vision on (mm-max-patches 16384), 15 drafts. Template baked in.
+    useModelName: muse-glimmer-1.5-30b-iq4r
+    cmd: ${rad_port} ${PORT} /home/simeng/.config/radiance/muse-glimmer-1.5-30b-iq4r-rad.yaml
+    aliases:
+      - muse-glimmer-1.5-30b-iq4r
   radiance_inkling-2-mini-iq4r-v4:
     # radiance (podman): Inkling 2 Mini IQ4R-V4 + DFlash2 (StillDeadcode/inkling-2-mini-iq4r-v4, 14.43 GiB), card 0
     useModelName: inkling-2-mini-iq4r-v4

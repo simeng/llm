@@ -12,3 +12,4 @@ models:
     embedding-placement: ram
     host-pool-mib: 6144
     kv-cache-dtype: i8
+    presence-penalty: 1.0
